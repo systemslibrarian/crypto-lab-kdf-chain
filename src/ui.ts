@@ -3,7 +3,7 @@
  * Handles DOM creation, event binding, and result rendering
  */
 
-import { hkdf } from './hkdf.ts';
+import { hkdf, MAX_OKM_BYTES } from './hkdf.ts';
 import { pbkdf2Sha256, pbkdf2Sha512, pbkdf2Benchmark, pbkdf2Chain } from './pbkdf2.ts';
 import { deriveScrypt } from './scrypt.ts';
 import { deriveArgon2id } from './argon2.ts';
@@ -273,7 +273,7 @@ function buildHkdfPanel(): HTMLElement {
     inputGroup('hkdf-ikm', 'Input Key Material (IKM)', 'text', 'my-high-entropy-secret-key-material'),
     inputGroup('hkdf-salt', 'Salt', 'text', 'random-salt-value'),
     inputGroup('hkdf-info', 'Info String (context)', 'text', 'TLS 1.3 derived'),
-    inputGroup('hkdf-len', 'Output Length (bytes)', 'number', '32', { min: '1', max: '255' }),
+    inputGroup('hkdf-len', 'Output Length (bytes)', 'number', '32', { min: '1', max: String(MAX_OKM_BYTES), step: '1' }),
   );
 
   const live = liveRegion('hkdf-live');
@@ -281,14 +281,38 @@ function buildHkdfPanel(): HTMLElement {
 
   const diagram = buildHkdfDiagram();
 
+  let revision = 0;
+  function clearDerivation(): void {
+    for (const output of ['hkdf-prk', 'hkdf-okm', 'hkdf-blocks']) setOutput(output, '—');
+    diagram.replaceChildren(...Array.from(buildHkdfDiagram().childNodes));
+    clearError('hkdf-timing');
+  }
+  form.addEventListener('input', () => {
+    revision++;
+    clearDerivation();
+    form.querySelector('#hkdf-len')?.removeAttribute('aria-invalid');
+    timing.textContent = 'Inputs changed. Derive a key to see the current result.';
+    live.textContent = '';
+  });
+
   const derivBtn = button('Derive Key', 'Derive HKDF key', async () => {
     const ikm = (document.getElementById('hkdf-ikm') as HTMLInputElement).value;
     const salt = (document.getElementById('hkdf-salt') as HTMLInputElement).value;
     const info = (document.getElementById('hkdf-info') as HTMLInputElement).value;
-    const len = parseInt((document.getElementById('hkdf-len') as HTMLInputElement).value, 10) || 32;
-    clearError('hkdf-timing');
+    const started = ++revision;
+    const lengthInput = document.getElementById('hkdf-len') as HTMLInputElement;
+    const len = lengthInput.valueAsNumber;
+    clearDerivation();
+    if (!Number.isInteger(len) || len < 1 || len > MAX_OKM_BYTES) {
+      lengthInput.setAttribute('aria-invalid', 'true');
+      showError('hkdf-timing', 'hkdf-live', `Enter a whole output length from 1 to ${MAX_OKM_BYTES} bytes (RFC 5869 §2.3).`);
+      return;
+    }
+    lengthInput.removeAttribute('aria-invalid');
+    timing.textContent = 'Deriving…';
     try {
       const r = await hkdf(ikm, salt, info, len);
+      if (started !== revision) return;
       setOutput('hkdf-prk', r.prkHex);
       setOutput('hkdf-okm', r.okmHex);
       setOutput('hkdf-blocks', r.blocks.map((b, i) => `T(${i + 1}): ${b}`).join('\n'));
@@ -298,7 +322,7 @@ function buildHkdfPanel(): HTMLElement {
       renderHkdfDiagram({ salt: salt || '(none → zero-filled)', ikm, info, prkHex: r.prkHex, blocks: r.blocks });
       announce('hkdf-live', `HKDF derivation complete in ${r.timeMs.toFixed(2)} milliseconds`);
     } catch (err) {
-      showError('hkdf-timing', 'hkdf-live', err);
+      if (started === revision) showError('hkdf-timing', 'hkdf-live', err);
     }
   });
 

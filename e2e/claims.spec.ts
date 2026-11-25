@@ -837,3 +837,51 @@ test('README promises a reader can see: guided path, RFC citations, inline assum
     expect(t.trim()).toBe('Derive a key to estimate attacker cost.');
   }
 });
+
+test('HKDF validates the actual SHA-256 output range and retires stale bytes', async ({ page }) => {
+  await page.goto('.');
+  const length = page.locator('#hkdf-len');
+  const run = page.locator('#panel-hkdf .btn').first();
+  await expect(length).toHaveAttribute('max', String(255 * 32));
+  for (const value of ['0', '', '1.5', '8161']) {
+    await length.fill('33');
+    await run.click();
+    await expect(page.locator('#hkdf-okm')).toHaveText(/^[0-9a-f]{66}$/i);
+    await length.fill(value);
+    await expect(page.locator('#hkdf-okm')).toHaveText('—');
+    await run.click();
+    await expect(page.locator('#hkdf-timing')).toContainText('RFC 5869');
+    await expect(page.locator('#hkdf-prk')).toHaveText('—');
+    await expect(page.locator('#hkdf-d-blocks .hkdf-block')).toHaveCount(0);
+  }
+  await length.fill('8160');
+  await run.click();
+  await expect(page.locator('#hkdf-d-blocks .hkdf-block')).toHaveCount(255);
+  expect((await page.locator('#hkdf-okm').textContent())!.trim().length).toBe(2 * 8160);
+});
+
+test('a completed WebCrypto call cannot restore a key after its context changed', async ({ page }) => {
+  await page.goto('.');
+  await page.evaluate(() => {
+    const sign = crypto.subtle.sign.bind(crypto.subtle);
+    let calls = 0;
+    Object.defineProperty(crypto.subtle, 'sign', { value: async (...args: Parameters<typeof sign>) => {
+      const which = ++calls;
+      if (which === 1) await new Promise<void>(resolve => { Reflect.set(window, 'resumeHmac', resolve); });
+      const result = await sign(...args);
+      // Extract and one Expand block finish before this timer can run.
+      if (which === 2) setTimeout(() => Reflect.set(window, 'oldHmacDone', true), 0);
+      return result;
+    }, configurable: true });
+  });
+  const derive = page.locator('#panel-hkdf .btn').first();
+  await derive.click();
+  await page.waitForFunction(() => typeof Reflect.get(window, 'resumeHmac') === 'function');
+  await page.locator('#hkdf-info').fill('new classroom context');
+  await page.evaluate(() => Reflect.get(window, 'resumeHmac')());
+  await page.waitForFunction(() => Reflect.get(window, 'oldHmacDone'));
+  await expect(page.locator('#hkdf-okm')).toHaveText('—');
+  await expect(page.locator('#hkdf-d-blocks .hkdf-block')).toHaveCount(0);
+  await derive.click();
+  await expect(page.locator('#hkdf-okm')).toHaveText(/^[0-9a-f]{64}$/i);
+});
