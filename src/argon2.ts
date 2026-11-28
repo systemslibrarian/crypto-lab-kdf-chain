@@ -10,6 +10,12 @@ function toHex(buf: Uint8Array): string {
 
 const encoder = new TextEncoder();
 
+export function encodeArgon2Salt(salt: string): Uint8Array {
+  const bytes = encoder.encode(salt);
+  if (bytes.length < 8) throw new RangeError('Enter a salt of at least 8 UTF-8 bytes.');
+  return bytes;
+}
+
 export interface Argon2Result {
   hex: string;
   timeMs: number;
@@ -21,7 +27,7 @@ export interface Argon2Result {
 
 /**
  * Derive key using Argon2id.
- * Parameters per RFC 9106: t = time cost, m = memory cost (KB), p = parallelism.
+ * Parameters per RFC 9106: t = time cost, m = memory cost (KiB), p = parallelism.
  */
 export async function deriveArgon2id(
   password: string,
@@ -31,13 +37,9 @@ export async function deriveArgon2id(
   p: number,
   dkLen: number,
 ): Promise<Argon2Result> {
-  const saltBytes = encoder.encode(salt);
-  // RFC 9106 requires salt >= 8 bytes; pad if needed
-  const safeSalt = saltBytes.length >= 8
-    ? saltBytes
-    : new Uint8Array(8).map((_, i) => saltBytes[i % saltBytes.length] || 0);
+  const saltBytes = encodeArgon2Salt(salt);
   const t0 = performance.now();
-  const dk = await nobleArgon2id(encoder.encode(password), safeSalt, { t, m, p, dkLen });
+  const dk = await nobleArgon2id(encoder.encode(password), saltBytes, { t, m, p, dkLen });
   const timeMs = performance.now() - t0;
   return { hex: toHex(dk), timeMs, t, m, p, dkLen };
 }

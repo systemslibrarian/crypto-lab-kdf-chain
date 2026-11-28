@@ -885,3 +885,22 @@ test('a completed WebCrypto call cannot restore a key after its context changed'
   await derive.click();
   await expect(page.locator('#hkdf-okm')).toHaveText(/^[0-9a-f]{64}$/i);
 });
+
+test('all three Argon2 panels reject short UTF-8 salts and retire obsolete results', async ({ page }) => {
+  await page.goto('.');
+  for (const [name, action, result] of [
+    ['argon2', 'Derive Key', '#argon2-out'],
+    ['chain', 'Run the Chain', '#chain-flow'],
+    ['cost', 'Run All KDFs', '#cost-bars'],
+  ]) {
+    const salt = page.locator(`#${name}-salt`);
+    await salt.fill('📚📚');
+    await press(page, `#panel-${name}`, action);
+    if (name === 'argon2') await expect(page.locator(result)).toHaveText(/^[a-f0-9]{64}$/);
+    else await expect(page.locator(result).locator(name === 'chain' ? '.chain-fanout' : '.cost-row').first()).toBeVisible();
+    await salt.fill('1234567');
+    await press(page, `#panel-${name}`, action);
+    await expect(page.locator(`#${name}-timing`)).toHaveText('Enter a salt of at least 8 UTF-8 bytes.');
+    await expect(page.locator(result)).toHaveText(name === 'argon2' ? '—' : '');
+  }
+});

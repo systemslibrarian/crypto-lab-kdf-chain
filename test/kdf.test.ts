@@ -7,6 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { deriveArgon2id } from '../src/argon2.ts';
+import { argon2id } from '@noble/hashes/argon2.js';
 import { vectors } from '../src/vectors.ts';
 import { hkdf } from '../src/hkdf.ts';
 import { pbkdf2Sha256, pbkdf2Chain } from '../src/pbkdf2.ts';
@@ -23,6 +25,18 @@ test('every RFC known-answer vector reproduces byte-for-byte', async () => {
     for (const r of await group.run()) {
       assert.ok(r.pass, `${group.name} — ${r.field}\n  expected ${r.expected}\n  got      ${r.got}`);
     }
+  }
+});
+
+test('Argon2id rejects short salts and uses the exact UTF-8 bytes at the boundary', async () => {
+  const derive = (salt: string) => deriveArgon2id('example', salt, 1, 32, 1, 16);
+  for (const salt of ['', 'a', '1234567', 'éééa']) {
+    await assert.rejects(derive(salt), /at least 8 UTF-8 bytes/);
+  }
+  for (const salt of ['aaaaaaaa', 'éééé', '📚📚', 'a12345678']) {
+    const bytes = new TextEncoder().encode(salt);
+    const expected = argon2id('example', bytes, { t: 1, m: 32, p: 1, dkLen: 16 });
+    assert.equal((await derive(salt)).hex, Buffer.from(expected).toString('hex'));
   }
 });
 

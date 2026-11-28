@@ -6,7 +6,7 @@
 import { hkdf, MAX_OKM_BYTES } from './hkdf.ts';
 import { pbkdf2Sha256, pbkdf2Sha512, pbkdf2Benchmark, pbkdf2Chain } from './pbkdf2.ts';
 import { deriveScrypt } from './scrypt.ts';
-import { deriveArgon2id } from './argon2.ts';
+import { deriveArgon2id, encodeArgon2Salt } from './argon2.ts';
 import { decide, comparisonTable, type DecisionResult } from './decision.ts';
 import { demoNoSalt, demoWithSalt, demoContextBinding, demoDomainSeparation } from './salt.ts';
 import { deriveChain, duplicateInfoGroups } from './chain.ts';
@@ -97,6 +97,23 @@ function showError(timingId: string, liveId: string, err: unknown): void {
 /** Clear a previous error before a fresh attempt, so it cannot look current. */
 function clearError(timingId: string): void {
   document.getElementById(timingId)?.classList.remove('timing-error');
+}
+
+function trackResult(form: HTMLElement, timing: HTMLElement, live: HTMLElement, clear: () => void) {
+  let revision = 0;
+  function reset(): void {
+    revision++;
+    clear();
+    timing.classList.remove('timing-error');
+    timing.textContent = '';
+    live.textContent = '';
+  }
+  form.addEventListener('input', reset);
+  return () => {
+    reset();
+    const started = revision;
+    return () => started === revision;
+  };
 }
 
 function inputGroup(id: string, labelText: string, type: string, value: string, extra?: Record<string, string>): HTMLElement {
@@ -663,9 +680,9 @@ function buildArgon2Panel(): HTMLElement {
 
   const form = el('div', { className: 'panel-form' },
     inputGroup('argon2-pw', 'Password', 'text', 'correct horse battery staple'),
-    inputGroup('argon2-salt', 'Salt (min 8 chars)', 'text', 'random-salt-value-16'),
+    inputGroup('argon2-salt', 'Salt (at least 8 UTF-8 bytes)', 'text', 'random-salt-value-16'),
     inputGroup('argon2-t', 'Time Cost (iterations)', 'number', '2', { min: '1', max: '16' }),
-    inputGroup('argon2-m', 'Memory Cost (KB)', 'number', '19456', { min: '1024', max: '1048576' }),
+    inputGroup('argon2-m', 'Requested Memory (KiB)', 'number', '19456', { min: '1024', max: '1048576' }),
     inputGroup('argon2-p', 'Parallelism', 'number', '1', { min: '1', max: '16' }),
     inputGroup('argon2-len', 'Tag Length (bytes)', 'number', '32', { min: '4', max: '64' }),
     targetSelect('argon2-target'),
@@ -674,7 +691,12 @@ function buildArgon2Panel(): HTMLElement {
   const live = liveRegion('argon2-live');
   const timing = timingDisplay('argon2-timing');
 
+  const startRun = trackResult(form, timing, live, () => {
+    setOutput('argon2-out', '—');
+    setOutput('argon2-attack', '—');
+  });
   const derivBtn = button('Derive Key', 'Derive Argon2id key', async () => {
+    const current = startRun();
     const pw = (document.getElementById('argon2-pw') as HTMLInputElement).value;
     const salt = (document.getElementById('argon2-salt') as HTMLInputElement).value;
     const t = parseInt((document.getElementById('argon2-t') as HTMLInputElement).value, 10) || 2;
@@ -684,13 +706,14 @@ function buildArgon2Panel(): HTMLElement {
     clearError('argon2-timing');
     try {
       const res = await deriveArgon2id(pw, salt, t, m, p, dkLen);
+      if (!current()) return;
       setOutput('argon2-out', res.hex);
       document.getElementById('argon2-timing')!.textContent =
         `Derived in ${res.timeMs.toFixed(2)} ms | Memory: ${(m / 1024).toFixed(1)} MiB`;
       setOutput('argon2-attack', crackSummary(argon2Attack(t, m), readTarget('argon2-target')));
       announce('argon2-live', `Argon2id derivation complete in ${res.timeMs.toFixed(2)} milliseconds`);
     } catch (err) {
-      showError('argon2-timing', 'argon2-live', err);
+      if (current()) showError('argon2-timing', 'argon2-live', err);
     }
   });
 
@@ -876,7 +899,7 @@ function buildChainPanel(): HTMLElement {
 
   const form = el('div', { className: 'panel-form' },
     inputGroup('chain-pw', 'Password', 'text', 'correct horse battery staple'),
-    inputGroup('chain-salt', 'Salt (min 8 chars)', 'text', 'random-salt-value-16'),
+    inputGroup('chain-salt', 'Salt (at least 8 UTF-8 bytes)', 'text', 'random-salt-value-16'),
     inputGroup('chain-info1', 'Derived key 1 — info string', 'text', 'encryption key'),
     inputGroup('chain-info2', 'Derived key 2 — info string', 'text', 'MAC key'),
     inputGroup('chain-info3', 'Derived key 3 — info string', 'text', 'vault storage key'),
@@ -890,7 +913,11 @@ function buildChainPanel(): HTMLElement {
     'Predict first: if two branches both say "archive", will they get different keys? ' +
     'Type the same info string into two boxes and run the chain to check.');
 
+  const startRun = trackResult(form, timing, live, () => {
+    flow.replaceChildren();
+  });
   const runBtn = button('Run the Chain', 'Run the KDF chain: Argon2id then HKDF-Expand fan-out', async () => {
+    const current = startRun();
     const pw = (document.getElementById('chain-pw') as HTMLInputElement).value;
     const salt = (document.getElementById('chain-salt') as HTMLInputElement).value;
     const infos = ['chain-info1', 'chain-info2', 'chain-info3']
@@ -900,6 +927,7 @@ function buildChainPanel(): HTMLElement {
     clearError('chain-timing');
     try {
       const r = await deriveChain(pw, salt, infos);
+      if (!current()) return;
       // Branches whose labels encode to the same bytes get the same HKDF-Expand
       // inputs (same root, same info, same length) and therefore the same key.
       // They are flagged, not counted as separate keys.
@@ -939,16 +967,14 @@ function buildChainPanel(): HTMLElement {
         announce('chain-live', `Chain complete. ${r.links.length} separate keys from distinct labels, derived in ${r.totalTimeMs.toFixed(0)} milliseconds`);
       }
     } catch (err) {
-      showError('chain-timing', 'chain-live', err);
+      if (current()) showError('chain-timing', 'chain-live', err);
     }
   });
 
   const note = infoBox(
-    'This is the pattern the project is named for, and how TLS 1.3, Signal, and password vaults actually work. ' +
-    'Argon2id pays the expensive, memory-hard cost once to turn a weak password into a high-entropy root key. ' +
-    'HKDF-Expand then cheaply fans that root out into one key per distinct context label — ' +
-    'so a leak of the MAC key does not expose the encryption key. Change any info string and that key changes completely. ' +
-    'The separation comes from the labels: two branches with the same label get the same key.'
+    'This password-vault example runs Argon2id once. Its 32-byte root can be used directly as the pseudorandom key for HKDF-Expand. ' +
+    'An attacker can still guess the password and repeat the derivation. Distinct purpose labels separate the derived keys while the root stays secret. ' +
+    'Reusing a label reproduces the same key. TLS 1.3 and Signal also derive keys for distinct purposes, but use different inputs and key schedules.'
   );
 
   return panel('panel-chain', heading, note, form, predict, runBtn, live, timing, flow);
@@ -987,27 +1013,33 @@ function buildCostPanel(): HTMLElement {
 
   const form = el('div', { className: 'panel-form' },
     inputGroup('cost-pw', 'Password', 'text', 'correct horse battery staple'),
-    inputGroup('cost-salt', 'Salt', 'text', 'unique-random-salt'),
+    inputGroup('cost-salt', 'Salt (at least 8 UTF-8 bytes)', 'text', 'unique-random-salt'),
     targetSelect('cost-target'),
   );
 
   const live = liveRegion('cost-live');
+  const timing = timingDisplay('cost-timing');
   // Empty until "Run All KDFs" is pressed, so it is not a list until then.
   const bars = el('div', { id: 'cost-bars', className: 'cost-bars' });
 
+  const startRun = trackResult(form, timing, live, () => {
+    bars.replaceChildren();
+    setListRole(bars, 'KDF cost comparison', false);
+  });
   const runBtn = button('Run All KDFs', 'Run the same password through every password KDF and compare', async () => {
+    const current = startRun();
     const pw = (document.getElementById('cost-pw') as HTMLInputElement).value;
     const salt = (document.getElementById('cost-salt') as HTMLInputElement).value;
     const target = readTarget('cost-target');
     announce('cost-live', 'Running every KDF…');
-    bars.innerHTML = '';
-    setListRole(bars, 'KDF cost comparison', false);
     try {
+      encodeArgon2Salt(salt);
       const pb100 = await pbkdf2Sha256(pw, salt, 100_000, 32);
       const pb600 = await pbkdf2Sha256(pw, salt, 600_000, 32);
       const sc = await deriveScrypt(pw, salt, 16384, 8, 1, 32);
-      const ar = await deriveArgon2id(pw, salt.padEnd(8, '0'), 2, 19456, 1, 32);
+      const ar = await deriveArgon2id(pw, salt, 2, 19456, 1, 32);
 
+      if (!current()) return;
       const rows = [
         { name: 'PBKDF2 (100k)', ms: pb100.timeMs, est: pbkdf2Attack(100_000, 'SHA-256'), warn: true },
         { name: 'PBKDF2 (600k)', ms: pb600.timeMs, est: pbkdf2Attack(600_000, 'SHA-256'), warn: false },
@@ -1019,18 +1051,16 @@ function buildCostPanel(): HTMLElement {
       rows.forEach(r => bars.append(costBar(r.name, r.ms, maxMs, crackSummary(r.est, target), r.warn)));
       announce('cost-live', `Comparison complete for ${rows.length} KDFs against ${target.label}`);
     } catch (err) {
-      announce('cost-live', `Error: ${(err as Error).message}`);
+      if (current()) showError('cost-timing', 'cost-live', err);
     }
   });
 
   const note = infoBox(
-    'The same password and salt run through every password KDF. The bar shows YOUR cost (one derivation); ' +
-    'the line below shows the ATTACKER’s cost for the selected target. Notice that a small change in your ' +
-    'time buys an enormous change in theirs — and that memory-hard KDFs (scrypt, Argon2id) deny the GPU the ' +
-    'cheap parallelism that makes PBKDF2 crackable.'
+    'Each algorithm receives the same password and UTF-8 salt bytes. Bars show one timing per setting, run in the order listed in this browser. ' +
+    'The estimates below use the assumptions of the selected scenario. The browser measures only its own derivation time.'
   );
 
-  return panel('panel-cost', heading, note, form, runBtn, live, bars);
+  return panel('panel-cost', heading, note, form, runBtn, live, timing, bars);
 }
 
 function costBar(name: string, ms: number, maxMs: number, summary: string, warn: boolean): HTMLElement {

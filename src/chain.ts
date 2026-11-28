@@ -1,7 +1,7 @@
 /**
  * chain.ts — The KDF chain this project is named for.
  *
- * The real-world pattern (TLS 1.3, Signal, password vaults):
+ * The password-vault example used here:
  *   password --Argon2id (slow, memory-hard)--> root key
  *   root key --HKDF-Expand info="enc"--> encryption key
  *   root key --HKDF-Expand info="mac"--> MAC key
