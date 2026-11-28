@@ -503,7 +503,7 @@ function buildPbkdf2Panel(): HTMLElement {
 
   const note = infoBox(
     'PBKDF2 is embarrassingly parallel (one guess needs no memory, so a GPU runs thousands at once). ' +
-    'OWASP recommends minimum 600,000 iterations for PBKDF2-HMAC-SHA-256. ' +
+    'For FIPS-constrained password storage, OWASP lists at least 600,000 iterations of PBKDF2-HMAC-SHA-256. Benchmark the work factor on the deployed service and store it with the salt and verifier. ' +
     'Prefer Argon2id for new systems. Iteration chain: U₁, U₂, … Uₙ XORed together — shown live below.'
   );
 
@@ -610,56 +610,69 @@ function buildScryptPanel(): HTMLElement {
   const live = liveRegion('scrypt-live');
   const timing = timingDisplay('scrypt-timing');
 
+  const startRun = trackResult(form, timing, live, () => {
+    for (const id of ['scrypt-out', 'scrypt-bench', 'scrypt-attack']) setOutput(id, '—');
+  });
+
+  function numberField(id: string): number {
+    const input = document.getElementById(id) as HTMLInputElement;
+    if (!Number.isSafeInteger(input.valueAsNumber) || !input.validity.valid) {
+      throw new RangeError(`Enter a whole number from ${input.min} to ${input.max} for ${input.labels?.[0]?.textContent ?? id}.`);
+    }
+    return input.valueAsNumber;
+  }
+
   const derivBtn = button('Derive Key', 'Derive scrypt key', async () => {
     const pw = (document.getElementById('scrypt-pw') as HTMLInputElement).value;
     const salt = (document.getElementById('scrypt-salt') as HTMLInputElement).value;
-    const N = parseInt((document.getElementById('scrypt-n') as HTMLInputElement).value, 10) || 16384;
-    const r = parseInt((document.getElementById('scrypt-r') as HTMLInputElement).value, 10) || 8;
-    const p = parseInt((document.getElementById('scrypt-p') as HTMLInputElement).value, 10) || 1;
-    const len = parseInt((document.getElementById('scrypt-len') as HTMLInputElement).value, 10) || 32;
-    clearError('scrypt-timing');
+    const current = startRun();
     try {
+      const N = numberField('scrypt-n');
+      const r = numberField('scrypt-r');
+      const p = numberField('scrypt-p');
+      const len = numberField('scrypt-len');
       const res = await deriveScrypt(pw, salt, N, r, p, len);
+      if (!current()) return;
       setOutput('scrypt-out', res.hex);
       document.getElementById('scrypt-timing')!.textContent =
-        `Derived in ${res.timeMs.toFixed(2)} ms | Memory estimate: ${res.memoryEstimateMB.toFixed(2)} MB`;
+        `Derived in ${res.timeMs.toFixed(2)} ms | ROMix table: ${res.memoryEstimateMB.toFixed(2)} MiB`;
       setOutput('scrypt-attack', crackSummary(scryptAttack(N, r), readTarget('scrypt-target')));
-      announce('scrypt-live', `scrypt derivation complete in ${res.timeMs.toFixed(2)} ms, estimated memory ${res.memoryEstimateMB.toFixed(2)} MB`);
+      announce('scrypt-live', `scrypt derivation complete in ${res.timeMs.toFixed(2)} ms, ROMix table ${res.memoryEstimateMB.toFixed(2)} MiB`);
     } catch (err) {
-      showError('scrypt-timing', 'scrypt-live', err);
+      if (current()) showError('scrypt-timing', 'scrypt-live', err);
     }
   });
 
   const benchBtn = button('Compare N values (2¹⁴ vs 2¹⁷ vs 2²⁰)', 'Benchmark scrypt at different N values', async () => {
     const pw = (document.getElementById('scrypt-pw') as HTMLInputElement).value;
     const salt = (document.getElementById('scrypt-salt') as HTMLInputElement).value;
-    const r = parseInt((document.getElementById('scrypt-r') as HTMLInputElement).value, 10) || 8;
-    const p = parseInt((document.getElementById('scrypt-p') as HTMLInputElement).value, 10) || 1;
-    const len = parseInt((document.getElementById('scrypt-len') as HTMLInputElement).value, 10) || 32;
+    const current = startRun();
     announce('scrypt-live', 'Running N-value comparison…');
-    clearError('scrypt-timing');
     try {
-      const results: (Awaited<ReturnType<typeof deriveScrypt>> | null)[] = [];
+      const r = numberField('scrypt-r');
+      const p = numberField('scrypt-p');
+      const len = numberField('scrypt-len');
+      const rows: string[] = [];
       for (const N of [2 ** 14, 2 ** 17, 2 ** 20]) {
-        try { results.push(await deriveScrypt(pw, salt, N, r, p, len)); }
-        catch { results.push(null); }
+        try {
+          const res = await deriveScrypt(pw, salt, N, r, p, len);
+          rows.push(`N=2^${Math.log2(N)}: ${res.timeMs.toFixed(2)} ms, ROMix table ${res.memoryEstimateMB.toFixed(1)} MiB`);
+        } catch (error) {
+          rows.push(`N=2^${Math.log2(N)}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+        if (!current()) return;
       }
-      const text = results.map(res => {
-        if (!res) return 'N too large for browser memory';
-        return `N=2^${Math.log2(res.N)}: ${res.timeMs.toFixed(2)} ms, ~${res.memoryEstimateMB.toFixed(1)} MB`;
-      }).join('\n');
+      const text = rows.join('\n');
       setOutput('scrypt-bench', text);
       announce('scrypt-live', 'N-value comparison complete');
     } catch (err) {
-      showError('scrypt-timing', 'scrypt-live', err);
+      if (current()) showError('scrypt-timing', 'scrypt-live', err);
     }
   });
 
   const note = infoBox(
-    'scrypt fills a big array of pseudorandom blocks, then reads them back in a password-dependent order that a GPU ' +
-    'cannot predict or skip (RFC 7914 calls these steps ROMix — the fill-then-shuffle-read loop — and BlockMix — the ' +
-    'per-block mixing function). Memory access patterns resist GPU attacks because GPUs have limited on-chip memory per ' +
-    'core. Memory estimate: 128 × N × r bytes (RFC 7914 §§5-6).'
+    'The main ROMix table holds N entries of 128 × r bytes each. At N = 16,384 and r = 8, ' +
+    'that is 16,777,216 bytes, or 16 MiB. The calculation excludes temporary buffers and browser overhead (RFC 7914, §§4–6).'
   );
 
   return panel('panel-scrypt',

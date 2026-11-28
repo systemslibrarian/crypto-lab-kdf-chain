@@ -343,7 +343,7 @@ test('scrypt: the printed memory estimate is exactly 128·N·r bytes', async ({ 
 
     expect(await txt(page, '#scrypt-out')).toHaveLength(len * 2);
     const timing = await txt(page, '#scrypt-timing');
-    const mem = Number(timing.match(/Memory estimate: ([\d.]+) MB/)![1]);
+    const mem = Number(timing.match(/ROMix table: ([\d.]+) MiB/)![1]);
     expect(mem).toBeCloseTo((128 * N * r) / (1024 * 1024), 2);
 
     // Attacker cost is bandwidth ÷ bytes touched — same N and r, no fudge.
@@ -364,7 +364,7 @@ test('scrypt: raising N raises both memory and time, in step', async ({ page }) 
   expect(lines).toHaveLength(3);
   const seen: { n: number; ms: number; mb: number }[] = [];
   for (const line of lines) {
-    const m = line.match(/N=2\^(\d+): ([\d.]+) ms, ~([\d.]+) MB/);
+    const m = line.match(/N=2\^(\d+): ([\d.]+) ms, ROMix table ([\d.]+) MiB/);
     expect(m, `unparsable benchmark row: ${line}`).not.toBeNull();
     seen.push({ n: Number(m![1]), ms: Number(m![2]), mb: Number(m![3]) });
   }
@@ -903,4 +903,21 @@ test('all three Argon2 panels reject short UTF-8 salts and retire obsolete resul
     await expect(page.locator(`#${name}-timing`)).toHaveText('Enter a salt of at least 8 UTF-8 bytes.');
     await expect(page.locator(result)).toHaveText(name === 'argon2' ? '—' : '');
   }
+});
+
+
+test('scrypt clears a prior key when an edited input is invalid and permits a retry', async ({ page }) => {
+  await page.goto('.');
+  await page.locator('#scrypt-n').fill('1024');
+  await press(page, '#panel-scrypt', 'Derive Key');
+  await expect(page.locator('#scrypt-timing')).toContainText('ROMix table: 1.00 MiB');
+  await page.locator('#scrypt-n').fill('0');
+  await expect(page.locator('#scrypt-out')).toHaveText('—');
+  await press(page, '#panel-scrypt', 'Derive Key');
+  await expect(page.locator('#scrypt-timing')).toHaveClass(/timing-error/);
+  await expect(page.locator('#scrypt-out')).toHaveText('—');
+  await page.locator('#scrypt-n').fill('2048');
+  await press(page, '#panel-scrypt', 'Derive Key');
+  await expect(page.locator('#scrypt-timing')).toContainText('ROMix table: 2.00 MiB');
+  await expect(page.locator('#scrypt-out')).toHaveText(/^[a-f0-9]{64}$/);
 });
