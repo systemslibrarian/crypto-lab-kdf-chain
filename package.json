@@ -14,11 +14,11 @@
     "test:publish-request": "node --test tests/publish-request.node.mjs"
   },
   "dependencies": {
-    "@noble/hashes": "2.4.0"
+    "@noble/hashes": "2.5.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "typescript": "latest",
     "vite": "latest"
   }
