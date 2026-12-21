@@ -56,6 +56,7 @@ checked against Crossref and the RFC Editor on **21 December 2026 UTC**.
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+- **HKDF design paper.** Hugo Krawczyk. Cryptographic Extraction and Key Derivation: The HKDF Scheme. Advances in Cryptology – CRYPTO 2010, pp. 631–648, 2010. [doi:10.1007/978-3-642-14623-7_34](https://doi.org/10.1007/978-3-642-14623-7_34). Explains the extract-then-expand design behind the HKDF panel and purpose-labelled derived keys.
 - **HKDF panel and RFC vectors.** H. Krawczyk, P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). Defines the extract and expand operations and supplies the HKDF test vectors.
 - **PBKDF2 panel.** B. Kaliski, A. Rusch; K. Moriarty (ed.). PKCS #5: Password-Based Cryptography Specification Version 2.1. RFC 8018, RFC Editor, 2017. [doi:10.17487/RFC8018](https://doi.org/10.17487/RFC8018). Section 5.2 specifies PBKDF2 and its inputs.
 - **scrypt panel and RFC vectors.** C. Percival, S. Josefsson. The scrypt Password-Based Key Derivation Function. RFC 7914, RFC Editor, 2016. [doi:10.17487/RFC7914](https://doi.org/10.17487/RFC7914). Specifies scrypt and supplies the published derivation test vectors.

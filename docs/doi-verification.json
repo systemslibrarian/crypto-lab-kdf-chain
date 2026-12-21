@@ -1,11 +1,28 @@
 {
-  "checkedUtc": "2026-12-21T01:33:10.198758+00:00",
+  "checkedUtc": "2026-12-21T22:58:46.892940+00:00",
   "scope": "Bibliographic DOI, byline, editor, edition and catalog-identity checks for existing KDF specifications. No attack-cost or hardness analysis. Full literature/Accuracy rollout states remain unchanged.",
-  "catalog": "https://docs.google.com/spreadsheets/d/1vHIyL88IBZHCdwqUG6-ilhVkJpnoqcpyl6CZCqxT-kM/edit",
   "catalogSearches": [
     "RFC 7914 DOI, title and official URL searched across All Papers rows 1:62480 in bounded chunks; identity unresolved."
   ],
   "records": [
+    {
+      "doi": "10.1007/978-3-642-14623-7_34",
+      "crossrefDoi": "10.1007/978-3-642-14623-7_34",
+      "title": "Cryptographic Extraction and Key Derivation: The HKDF Scheme",
+      "authors": [
+        "Hugo Krawczyk"
+      ],
+      "year": 2010,
+      "publisher": "Springer Berlin Heidelberg",
+      "crossrefPages": "631-648",
+      "officialSource": "https://link.springer.com/chapter/10.1007/978-3-642-14623-7_34",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/978-3-642-14623-7_34",
+      "catalogId": "CL236",
+      "catalogRowAtCheck": 342,
+      "citation": "Hugo Krawczyk. Cryptographic Extraction and Key Derivation: The HKDF Scheme. Advances in Cryptology – CRYPTO 2010, pp. 631–648, 2010.",
+      "checkedUtc": "2026-12-21T22:55:50.228210+00:00",
+      "editionNote": "The DOI identifies the 18-page CRYPTO 2010 conference chapter (631–648). The matched Master Catalog work points to the 34-page ePrint 2010/264. These are distinct editions; no PDF byte-equivalence is asserted."
+    },
     {
       "catalogId": "CL18604",
       "catalogRowAtCheck": 43637,
@@ -79,5 +96,6 @@
       "officialSource": "https://www.rfc-editor.org/info/rfc9106",
       "crossrefSource": "https://api.crossref.org/works/10.17487/RFC9106"
     }
-  ]
+  ],
+  "enrichmentScope": "Add the directly relevant HKDF design paper; retain all four KDF specifications and their citation text. Maximum five DOI citations; no cost/hardness or exercise changes."
 }
