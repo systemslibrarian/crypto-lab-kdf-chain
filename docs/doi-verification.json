@@ -1,0 +1,83 @@
+{
+  "checkedUtc": "2026-12-21T01:33:10.198758+00:00",
+  "scope": "Bibliographic DOI, byline, editor, edition and catalog-identity checks for existing KDF specifications. No attack-cost or hardness analysis. Full literature/Accuracy rollout states remain unchanged.",
+  "catalog": "https://docs.google.com/spreadsheets/d/1vHIyL88IBZHCdwqUG6-ilhVkJpnoqcpyl6CZCqxT-kM/edit",
+  "catalogSearches": [
+    "RFC 7914 DOI, title and official URL searched across All Papers rows 1:62480 in bounded chunks; identity unresolved."
+  ],
+  "records": [
+    {
+      "catalogId": "CL18604",
+      "catalogRowAtCheck": 43637,
+      "doi": "10.17487/RFC5869",
+      "crossrefDoi": "10.17487/rfc5869",
+      "title": "HMAC-based Extract-and-Expand Key Derivation Function (HKDF)",
+      "authors": [
+        "H. Krawczyk",
+        "P. Eronen"
+      ],
+      "editors": [],
+      "year": 2010,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc5869",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5869"
+    },
+    {
+      "catalogId": "CL21397",
+      "catalogRowAtCheck": 46197,
+      "doi": "10.17487/RFC8018",
+      "crossrefDoi": "10.17487/rfc8018",
+      "title": "PKCS #5: Password-Based Cryptography Specification Version 2.1",
+      "authors": [
+        "B. Kaliski",
+        "A. Rusch"
+      ],
+      "editors": [
+        "K. Moriarty"
+      ],
+      "year": 2017,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc8018",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8018"
+    },
+    {
+      "catalogId": null,
+      "catalogRowAtCheck": null,
+      "doi": "10.17487/RFC7914",
+      "crossrefDoi": "10.17487/rfc7914",
+      "title": "The scrypt Password-Based Key Derivation Function",
+      "authors": [
+        "C. Percival",
+        "S. Josefsson"
+      ],
+      "editors": [],
+      "year": 2016,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc7914",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC7914",
+      "catalogIdentityStatus": "unresolved; no absence or ownership claim"
+    },
+    {
+      "catalogId": "CL18599",
+      "catalogRowAtCheck": 43624,
+      "doi": "10.17487/RFC9106",
+      "crossrefDoi": "10.17487/rfc9106",
+      "title": "Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications",
+      "authors": [
+        "A. Biryukov",
+        "D. Dinu",
+        "D. Khovratovich",
+        "S. Josefsson"
+      ],
+      "editors": [],
+      "year": 2021,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc9106",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC9106"
+    }
+  ]
+}

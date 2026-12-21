@@ -93,6 +93,22 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+#further-reading {
+  max-width: 868px;
+  margin: 1.5rem auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--bg-panel);
+}
+#further-reading p, #further-reading ul { margin-top: 0.75rem; }
+#further-reading ul { padding-left: 1.25rem; }
+#further-reading li + li { margin-top: 0.75rem; }
+#further-reading a { color: var(--accent); overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  #further-reading { margin-left: 1rem; margin-right: 1rem; }
+}
+
 /* ---- Focus ---- */
 :focus-visible {
   outline: 3px solid var(--focus-ring);
@@ -326,7 +342,9 @@ input[type="range"]::-moz-range-thumb {
   border-radius: var(--radius);
   cursor: pointer;
   transition: background 0.15s, box-shadow 0.15s;
-  white-space: nowrap;
+  /* Long labels must fit the panel, including the button's right margin. */
+  max-width: calc(100% - 0.5rem);
+  white-space: normal;
 }
 
 .btn:hover {

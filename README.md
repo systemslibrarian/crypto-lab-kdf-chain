@@ -48,6 +48,29 @@ npm install
 npm run dev
 ```
 
+## Further reading
+
+The visible reading section sits outside `<main>`, before the footer. The page and
+this list use the same citation data. DOI metadata, editor roles and editions were
+checked against Crossref and the RFC Editor on **21 December 2026 UTC**.
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **HKDF panel and RFC vectors.** H. Krawczyk, P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). Defines the extract and expand operations and supplies the HKDF test vectors.
+- **PBKDF2 panel.** B. Kaliski, A. Rusch; K. Moriarty (ed.). PKCS #5: Password-Based Cryptography Specification Version 2.1. RFC 8018, RFC Editor, 2017. [doi:10.17487/RFC8018](https://doi.org/10.17487/RFC8018). Section 5.2 specifies PBKDF2 and its inputs.
+- **scrypt panel and RFC vectors.** C. Percival, S. Josefsson. The scrypt Password-Based Key Derivation Function. RFC 7914, RFC Editor, 2016. [doi:10.17487/RFC7914](https://doi.org/10.17487/RFC7914). Specifies scrypt and supplies the published derivation test vectors.
+- **Argon2id panel.** A. Biryukov, D. Dinu, D. Khovratovich, S. Josefsson. Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications. RFC 9106, RFC Editor, 2021. [doi:10.17487/RFC9106](https://doi.org/10.17487/RFC9106). Defines the Argon2id inputs, output format and implementer test vectors.
+
+<!-- END GENERATED FURTHER READING -->
+
+RFC 7914's Master Catalog identity remains unresolved; its publisher DOI metadata
+is verified. No catalog ID is invented. The [verification record](docs/doi-verification.json)
+preserves the check scope. This citation update does not complete the full
+literature/Accuracy rollout pass.
+
+Long button labels wrap to fit narrow panels. A 320px browser regression checks
+the visible DOI list and page reflow, alongside the production accessibility suite.
+
 ## Related Demos
 
 - [crypto-lab-kdf-arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/) — sibling KDF benchmark that times HKDF/PBKDF2/scrypt/Argon2id side by side.

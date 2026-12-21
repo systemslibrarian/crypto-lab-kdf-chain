@@ -11,6 +11,7 @@ import { decide, comparisonTable, type DecisionResult } from './decision.ts';
 import { demoNoSalt, demoWithSalt, demoContextBinding, demoDomainSeparation } from './salt.ts';
 import { deriveChain, duplicateInfoGroups } from './chain.ts';
 import { vectors } from './vectors.ts';
+import { buildFurtherReading } from './reading.ts';
 import {
   pbkdf2Attack, scryptAttack, argon2Attack,
   TARGETS, crackSummary, type Target,
@@ -1406,6 +1407,7 @@ export function initUI() {
       ),
     ),
     buildCrossLinks(),
+    buildFurtherReading(),
     buildFooter(),
   );
 }
