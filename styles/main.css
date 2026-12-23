@@ -545,9 +545,10 @@ input[type="range"]::-moz-range-thumb {
 /*  Exhibit strip (shared crypto-lab layout)                        */
 /* ================================================================ */
 
-/* --strip-line is the cell boundary: --border-strong reaches 3:1 against the
-   page and against a cell, hovered or not. Each cell draws its own top and
-   left line; the list draws the right and bottom edge. */
+/* --strip-line is the cell boundary: --control-border reaches 3:1 against the
+   page and against a cell, hovered or not (--border-strong does not against a
+   hovered cell). Each cell draws its own top and left line; the list draws the
+   right and bottom edge. */
 .exhibit-strip { --strip-line: var(--control-border, var(--border-strong, var(--border))); margin: 1.25rem 0; }
 .exhibit-strip > ol,
 .exhibit-strip[role="tablist"] {
@@ -592,6 +593,11 @@ input[type="range"]::-moz-range-thumb {
 .exhibit-strip-item[aria-selected="true"],
 .exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
 .exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent); }
+/* Ten cells: below 900px a row of ten is narrower than "Comparison", which was
+   cut off under the next cell, so a tablet gets two rows of five. */
+@media (min-width: 761px) and (max-width: 899px) {
+  .exhibit-strip > ol { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .exhibit-strip > ol,
   .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
