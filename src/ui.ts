@@ -11,7 +11,6 @@ import { decide, comparisonTable, type DecisionResult } from './decision.ts';
 import { demoNoSalt, demoWithSalt, demoContextBinding, demoDomainSeparation } from './salt.ts';
 import { deriveChain, duplicateInfoGroups } from './chain.ts';
 import { vectors } from './vectors.ts';
-import { buildFurtherReading } from './reading.ts';
 import {
   pbkdf2Attack, scryptAttack, argon2Attack,
   TARGETS, crackSummary, type Target,
@@ -1153,7 +1152,7 @@ function vectorRow(r: { ref: string; field: string; expected: string; got: strin
 }
 
 /* ------------------------------------------------------------------ */
-/*  Header / Footer / Cross-links                                     */
+/*  Header                                                            */
 /* ------------------------------------------------------------------ */
 
 function buildHeader(): HTMLElement {
@@ -1334,51 +1333,6 @@ function buildMemoryHardnessPanel(): HTMLElement {
   return panel('panel-memory', heading, note, memCtrl, grids, animateBtn, live);
 }
 
-function buildCrossLinks(): HTMLElement {
-  const links = [
-    { href: 'https://systemslibrarian.github.io/crypto-lab-shadow-vault/', label: 'Shadow Vault' },
-    { href: 'https://systemslibrarian.github.io/crypto-lab-ratchet-wire/', label: 'Ratchet Wire' },
-    { href: 'https://systemslibrarian.github.io/crypto-lab-mac-race/', label: 'MAC Race' },
-    { href: 'https://github.com/systemslibrarian/crypto-compare', label: 'crypto-compare' },
-  ];
-  const nav = el('nav', { className: 'cross-links', 'aria-label': 'Related crypto demos' });
-  nav.append(el('span', { className: 'cross-label' }, 'Related:'));
-  links.forEach(l => {
-    nav.append(el('a', { href: l.href, className: 'cross-link', target: '_blank', rel: 'noopener noreferrer' }, l.label));
-  });
-  return nav;
-}
-
-function buildFooter(): HTMLElement {
-  const footer = el('footer', { className: 'site-footer' });
-  footer.append(
-    el('a', {
-      href: 'https://github.com/systemslibrarian/crypto-lab-kdf-chain',
-      className: 'github-badge',
-      target: '_blank',
-      rel: 'noopener noreferrer',
-      'aria-label': 'GitHub: view source',
-    }, '⬡ GitHub'),
-    (() => {
-      const related = el('nav', { className: 'cross-links', 'aria-label': 'Related demos' });
-      related.append(el('span', { className: 'cross-label' }, 'Related demos:'));
-      [
-        { href: 'https://systemslibrarian.github.io/crypto-lab-kdf-arena/', label: 'crypto-lab-kdf-arena' },
-        { href: 'https://systemslibrarian.github.io/crypto-lab-shadow-vault/', label: 'crypto-lab-shadow-vault' },
-        { href: 'https://systemslibrarian.github.io/crypto-lab-ratchet-wire/', label: 'crypto-lab-ratchet-wire' },
-        { href: 'https://systemslibrarian.github.io/crypto-lab-mac-race/', label: 'crypto-lab-mac-race' },
-        { href: 'https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/', label: 'crypto-lab-bcrypt-forge' },
-      ].forEach(l => {
-        related.append(el('a', { href: l.href, className: 'cross-link', target: '_blank', rel: 'noopener noreferrer' }, l.label));
-      });
-      return related;
-    })(),
-    el('p', { className: 'footer-verse' },
-      'So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31'),
-  );
-  return footer;
-}
-
 /* ------------------------------------------------------------------ */
 /*  Init                                                              */
 /* ------------------------------------------------------------------ */
@@ -1406,8 +1360,5 @@ export function initUI() {
         buildVectorsPanel(),
       ),
     ),
-    buildCrossLinks(),
-    buildFurtherReading(),
-    buildFooter(),
   );
 }

@@ -51,16 +51,24 @@ npm run dev
 ## Further reading
 
 The visible reading section sits outside `<main>`, before the footer. The page and
-this list use the same citation data. DOI metadata, editor roles and editions were
-checked against Crossref and the RFC Editor on **21 December 2026 UTC**.
+this list are generated from the same data, `src/reading.json`. DOI metadata, editor
+roles and editions of the specifications and the HKDF paper were checked against
+Crossref and the RFC Editor on **21 December 2026 UTC**; the research papers added on
+**23 December 2026 UTC** were checked against OpenAlex.
 
 <!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
 
 - **HKDF design paper.** Hugo Krawczyk. Cryptographic Extraction and Key Derivation: The HKDF Scheme. Advances in Cryptology – CRYPTO 2010, pp. 631–648, 2010. [doi:10.1007/978-3-642-14623-7_34](https://doi.org/10.1007/978-3-642-14623-7_34). Explains the extract-then-expand design behind the HKDF panel and purpose-labelled derived keys.
 - **HKDF panel and RFC vectors.** H. Krawczyk, P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). Defines the extract and expand operations and supplies the HKDF test vectors.
 - **PBKDF2 panel.** B. Kaliski, A. Rusch; K. Moriarty (ed.). PKCS #5: Password-Based Cryptography Specification Version 2.1. RFC 8018, RFC Editor, 2017. [doi:10.17487/RFC8018](https://doi.org/10.17487/RFC8018). Section 5.2 specifies PBKDF2 and its inputs.
+- **Offline guessing of real passwords.** Joseph Bonneau. The Science of Guessing: Analyzing an Anonymized Corpus of 70 Million Passwords. 2012 IEEE Symposium on Security and Privacy, pp. 538–552, 2012. [doi:10.1109/sp.2012.49](https://doi.org/10.1109/sp.2012.49). Measures the guessing difficulty of almost 70 million real passwords and estimates only about 20 bits of security against an optimal offline dictionary attack: the offline search that the attacker-cost estimates model, and why HKDF, which adds no stretching, is the wrong KDF for a password.
+- **Rainbow tables.** Philippe Oechslin. Making a Faster Cryptanalytic Time-Memory Trade-Off. Advances in Cryptology – CRYPTO 2003, pp. 617–630, 2003. [doi:10.1007/978-3-540-45146-4_36](https://doi.org/10.1007/978-3-540-45146-4_36). Introduces rainbow tables, precomputed hash chains that cracked 99.9% of alphanumeric Windows password hashes in 13.6 seconds from 1.4 GB of tables: the precomputation attack that the salt panel's no-salt demo warns about.
 - **scrypt panel and RFC vectors.** C. Percival, S. Josefsson. The scrypt Password-Based Key Derivation Function. RFC 7914, RFC Editor, 2016. [doi:10.17487/RFC7914](https://doi.org/10.17487/RFC7914). Specifies scrypt and supplies the published derivation test vectors.
+- **scrypt memory-hardness proof.** Joël Alwen, Binyi Chen, Krzysztof Pietrzak, Leonid Reyzin, Stefano Tessaro. Scrypt Is Maximally Memory-Hard. Advances in Cryptology – EUROCRYPT 2017, pp. 33–62, 2017. [doi:10.1007/978-3-319-56617-7_2](https://doi.org/10.1007/978-3-319-56617-7_2). Proves that scrypt is maximally memory-hard, so its cost is dominated by memory, which costs about the same on dedicated hardware such as ASICs: the property behind the scrypt panel, the memory-hardness visual and the small ASIC advantage in the attacker-cost estimates.
 - **Argon2id panel.** A. Biryukov, D. Dinu, D. Khovratovich, S. Josefsson. Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications. RFC 9106, RFC Editor, 2021. [doi:10.17487/RFC9106](https://doi.org/10.17487/RFC9106). Defines the Argon2id inputs, output format and implementer test vectors.
+- **Attacks on Argon2i.** Joël Alwen, Jeremiah Blocki. Towards Practical Attacks on Argon2i and Balloon Hashing. 2017 IEEE European Symposium on Security and Privacy (EuroS&P), pp. 142–157, 2017. [doi:10.1109/eurosp.2017.47](https://doi.org/10.1109/eurosp.2017.47). Extends memory-reducing attacks to Argon2i-B and Balloon Hashing and finds that Argon2i-B needs more than 10 passes over memory to resist them at practical sizes: the tradeoff weakness of data-independent memory access, which Argon2id uses only for its first half-pass, as the Argon2id panel explains.
 
 <!-- END GENERATED FURTHER READING -->
 
@@ -74,11 +82,15 @@ the visible DOI list and page reflow, alongside the production accessibility sui
 
 ## Related Demos
 
-- [crypto-lab-kdf-arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/) — sibling KDF benchmark that times HKDF/PBKDF2/scrypt/Argon2id side by side.
-- [crypto-lab-shadow-vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/) — Argon2id plus ChaCha20-Poly1305 file encryption.
-- [crypto-lab-ratchet-wire](https://systemslibrarian.github.io/crypto-lab-ratchet-wire/) — Double Ratchet that derives message keys with HKDF.
-- [crypto-lab-mac-race](https://systemslibrarian.github.io/crypto-lab-mac-race/) — HMAC and other MACs, the PRF underneath these KDFs.
-- [crypto-lab-bcrypt-forge](https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/) — bcrypt cost-factor tuning, the other major password-hashing family.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [KDF Arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/)
+- [Bcrypt Forge](https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/)
+- [Shadow Vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/)
+- [Ratchet Wire](https://systemslibrarian.github.io/crypto-lab-ratchet-wire/)
+- [MAC Race](https://systemslibrarian.github.io/crypto-lab-mac-race/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ## Building and Testing
 

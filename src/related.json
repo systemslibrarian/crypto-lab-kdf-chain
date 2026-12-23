@@ -1,0 +1,22 @@
+[
+  {
+    "id": "kdf-arena",
+    "title": "KDF Arena"
+  },
+  {
+    "id": "bcrypt-forge",
+    "title": "Bcrypt Forge"
+  },
+  {
+    "id": "shadow-vault",
+    "title": "Shadow Vault"
+  },
+  {
+    "id": "ratchet-wire",
+    "title": "Ratchet Wire"
+  },
+  {
+    "id": "mac-race",
+    "title": "MAC Race"
+  }
+]

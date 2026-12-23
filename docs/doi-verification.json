@@ -95,7 +95,76 @@
       "crossrefPages": null,
       "officialSource": "https://www.rfc-editor.org/info/rfc9106",
       "crossrefSource": "https://api.crossref.org/works/10.17487/RFC9106"
+    },
+    {
+      "doi": "10.1109/sp.2012.49",
+      "title": "The Science of Guessing: Analyzing an Anonymized Corpus of 70 Million Passwords",
+      "authors": [
+        "Joseph Bonneau"
+      ],
+      "year": 2012,
+      "venue": "2012 IEEE Symposium on Security and Privacy",
+      "publisher": "IEEE Computer Society",
+      "pages": "538-552",
+      "catalogId": "CL18470",
+      "citation": "Joseph Bonneau. The Science of Guessing: Analyzing an Anonymized Corpus of 70 Million Passwords. 2012 IEEE Symposium on Security and Privacy, pp. 538–552, 2012.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2012.49"
+    },
+    {
+      "doi": "10.1007/978-3-540-45146-4_36",
+      "title": "Making a Faster Cryptanalytic Time-Memory Trade-Off",
+      "authors": [
+        "Philippe Oechslin"
+      ],
+      "year": 2003,
+      "venue": "Advances in Cryptology – CRYPTO 2003",
+      "publisher": "Springer",
+      "pages": "617-630",
+      "catalogId": "CL16193",
+      "citation": "Philippe Oechslin. Making a Faster Cryptanalytic Time-Memory Trade-Off. Advances in Cryptology – CRYPTO 2003, pp. 617–630, 2003.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-45146-4_36",
+      "abstractNote": "OpenAlex has no abstract on the DOI record; the note was checked against the abstract of the same paper's EPFL Infoscience record in OpenAlex (W2612158770)."
+    },
+    {
+      "doi": "10.1007/978-3-319-56617-7_2",
+      "title": "Scrypt Is Maximally Memory-Hard",
+      "authors": [
+        "Joël Alwen",
+        "Binyi Chen",
+        "Krzysztof Pietrzak",
+        "Leonid Reyzin",
+        "Stefano Tessaro"
+      ],
+      "year": 2017,
+      "venue": "Advances in Cryptology – EUROCRYPT 2017",
+      "publisher": "Springer",
+      "pages": "33-62",
+      "catalogId": "CL257",
+      "citation": "Joël Alwen, Binyi Chen, Krzysztof Pietrzak, Leonid Reyzin, Stefano Tessaro. Scrypt Is Maximally Memory-Hard. Advances in Cryptology – EUROCRYPT 2017, pp. 33–62, 2017.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-56617-7_2",
+      "editionNote": "The DOI identifies the EUROCRYPT 2017 chapter. The matched Master Catalog row (CL257) is the 2016 ePrint 2016/989 with no DOI; title and authors match. The note was checked against the abstract of the ePrint record in OpenAlex (W3031509398)."
+    },
+    {
+      "doi": "10.1109/eurosp.2017.47",
+      "title": "Towards Practical Attacks on Argon2i and Balloon Hashing",
+      "authors": [
+        "Joël Alwen",
+        "Jeremiah Blocki"
+      ],
+      "year": 2017,
+      "venue": "2017 IEEE European Symposium on Security and Privacy (EuroS&P)",
+      "publisher": "Institute of Electrical and Electronics Engineers",
+      "pages": "142-157",
+      "catalogId": "CL2712",
+      "citation": "Joël Alwen, Jeremiah Blocki. Towards Practical Attacks on Argon2i and Balloon Hashing. 2017 IEEE European Symposium on Security and Privacy (EuroS&P), pp. 142–157, 2017.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/eurosp.2017.47",
+      "editionNote": "The Master Catalog row (CL2712) gives the ePrint year 2016 (ePrint 2016/759) with this DOI; the DOI record is the 2017 EuroS&P paper."
     }
   ],
-  "enrichmentScope": "Add the directly relevant HKDF design paper; retain all four KDF specifications and their citation text. Maximum five DOI citations; no cost/hardness or exercise changes."
+  "enrichmentScope": "Add the directly relevant HKDF design paper; retain all four KDF specifications and their citation text. Maximum five DOI citations; no cost/hardness or exercise changes.",
+  "researchPassScope": "2026-12-23: four research and attack papers added to Further reading (Bonneau 2012, Oechslin 2003, Alwen et al. 2017, Alwen and Blocki 2017). Title, year and first author were checked against the Master Catalog row and OpenAlex, and each note against the abstract OpenAlex holds. The earlier records are unchanged."
 }

@@ -1,0 +1,74 @@
+[
+  {
+    "label": "HKDF design paper",
+    "citation": "Hugo Krawczyk. Cryptographic Extraction and Key Derivation: The HKDF Scheme. Advances in Cryptology – CRYPTO 2010, pp. 631–648, 2010.",
+    "doi": "10.1007/978-3-642-14623-7_34",
+    "catalogId": "CL236",
+    "checkedUtc": "2026-12-21",
+    "note": "Explains the extract-then-expand design behind the HKDF panel and purpose-labelled derived keys."
+  },
+  {
+    "label": "HKDF panel and RFC vectors",
+    "citation": "H. Krawczyk, P. Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, RFC Editor, 2010.",
+    "doi": "10.17487/RFC5869",
+    "catalogId": "CL18604",
+    "checkedUtc": "2026-12-21",
+    "note": "Defines the extract and expand operations and supplies the HKDF test vectors."
+  },
+  {
+    "label": "PBKDF2 panel",
+    "citation": "B. Kaliski, A. Rusch; K. Moriarty (ed.). PKCS #5: Password-Based Cryptography Specification Version 2.1. RFC 8018, RFC Editor, 2017.",
+    "doi": "10.17487/RFC8018",
+    "catalogId": "CL21397",
+    "checkedUtc": "2026-12-21",
+    "note": "Section 5.2 specifies PBKDF2 and its inputs."
+  },
+  {
+    "label": "Offline guessing of real passwords",
+    "citation": "Joseph Bonneau. The Science of Guessing: Analyzing an Anonymized Corpus of 70 Million Passwords. 2012 IEEE Symposium on Security and Privacy, pp. 538–552, 2012.",
+    "doi": "10.1109/sp.2012.49",
+    "catalogId": "CL18470",
+    "checkedUtc": "2026-12-23",
+    "note": "Measures the guessing difficulty of almost 70 million real passwords and estimates only about 20 bits of security against an optimal offline dictionary attack: the offline search that the attacker-cost estimates model, and why HKDF, which adds no stretching, is the wrong KDF for a password."
+  },
+  {
+    "label": "Rainbow tables",
+    "citation": "Philippe Oechslin. Making a Faster Cryptanalytic Time-Memory Trade-Off. Advances in Cryptology – CRYPTO 2003, pp. 617–630, 2003.",
+    "doi": "10.1007/978-3-540-45146-4_36",
+    "catalogId": "CL16193",
+    "checkedUtc": "2026-12-23",
+    "note": "Introduces rainbow tables, precomputed hash chains that cracked 99.9% of alphanumeric Windows password hashes in 13.6 seconds from 1.4 GB of tables: the precomputation attack that the salt panel's no-salt demo warns about."
+  },
+  {
+    "label": "scrypt panel and RFC vectors",
+    "citation": "C. Percival, S. Josefsson. The scrypt Password-Based Key Derivation Function. RFC 7914, RFC Editor, 2016.",
+    "doi": "10.17487/RFC7914",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "note": "Specifies scrypt and supplies the published derivation test vectors."
+  },
+  {
+    "label": "scrypt memory-hardness proof",
+    "citation": "Joël Alwen, Binyi Chen, Krzysztof Pietrzak, Leonid Reyzin, Stefano Tessaro. Scrypt Is Maximally Memory-Hard. Advances in Cryptology – EUROCRYPT 2017, pp. 33–62, 2017.",
+    "doi": "10.1007/978-3-319-56617-7_2",
+    "catalogId": "CL257",
+    "checkedUtc": "2026-12-23",
+    "note": "Proves that scrypt is maximally memory-hard, so its cost is dominated by memory, which costs about the same on dedicated hardware such as ASICs: the property behind the scrypt panel, the memory-hardness visual and the small ASIC advantage in the attacker-cost estimates."
+  },
+  {
+    "label": "Argon2id panel",
+    "citation": "A. Biryukov, D. Dinu, D. Khovratovich, S. Josefsson. Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications. RFC 9106, RFC Editor, 2021.",
+    "doi": "10.17487/RFC9106",
+    "catalogId": "CL18599",
+    "checkedUtc": "2026-12-21",
+    "note": "Defines the Argon2id inputs, output format and implementer test vectors."
+  },
+  {
+    "label": "Attacks on Argon2i",
+    "citation": "Joël Alwen, Jeremiah Blocki. Towards Practical Attacks on Argon2i and Balloon Hashing. 2017 IEEE European Symposium on Security and Privacy (EuroS&P), pp. 142–157, 2017.",
+    "doi": "10.1109/eurosp.2017.47",
+    "catalogId": "CL2712",
+    "checkedUtc": "2026-12-23",
+    "note": "Extends memory-reducing attacks to Argon2i-B and Balloon Hashing and finds that Argon2i-B needs more than 10 passes over memory to resist them at practical sizes: the tradeoff weakness of data-independent memory access, which Argon2id uses only for its first half-pass, as the Argon2id panel explains."
+  }
+]
