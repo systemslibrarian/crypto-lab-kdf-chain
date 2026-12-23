@@ -1215,6 +1215,57 @@ function buildGuide(): HTMLElement {
   return sec;
 }
 
+/** The exhibit strip: one link to every panel, in page order, numbered 01..10. */
+const EXHIBITS: [string, string][] = [
+  ['panel-hkdf', 'HKDF'],
+  ['panel-pbkdf2', 'PBKDF2'],
+  ['panel-scrypt', 'scrypt'],
+  ['panel-argon2', 'Argon2id'],
+  ['panel-memory', 'Memory Hardness'],
+  ['panel-chain', 'The KDF Chain'],
+  ['panel-cost', 'Cost Comparison'],
+  ['panel-decision', 'KDF Decision Tree'],
+  ['panel-salt', 'Salt and Context Binding'],
+  ['panel-vectors', 'Known-Answer Tests'],
+];
+
+function buildExhibitStrip(): HTMLElement {
+  const list = el('ol', { role: 'list' });
+  EXHIBITS.forEach(([id, title], i) => {
+    list.append(el('li', {},
+      el('a', { className: 'exhibit-strip-item', href: `#${id}` },
+        el('span', { className: 'exhibit-strip-num', 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')),
+        ` ${title}`),
+    ));
+  });
+  return el('nav', { className: 'exhibit-strip', 'aria-label': 'Exhibits' }, list);
+}
+
+/**
+ * The panels are drawn after the browser read the URL, so a shared link such
+ * as #panel-salt is followed here; and the strip marks the panel being read:
+ * a panel is current once its top reaches the line just under the sticky top
+ * bar. Above the first panel the mark stays where it was.
+ */
+function followStrip(): void {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav.exhibit-strip a.exhibit-strip-item'));
+  const targets = links.map((link) => document.getElementById(link.hash.slice(1)));
+  targets.find((t) => t && `#${t.id}` === location.hash)?.scrollIntoView({ block: 'start' });
+  const markCurrent = (): void => {
+    let current = -1;
+    targets.forEach((t, i) => {
+      if (t && t.getBoundingClientRect().top <= 100) current = i;
+    });
+    if (current < 0) return;
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  markCurrent();
+  window.addEventListener('scroll', markCurrent, { passive: true });
+}
+
 function buildMemoryHardnessPanel(): HTMLElement {
   const heading = sectionHeading('Why Memory Hardness Beats GPUs', statusChip('GUIDE'), '');
   heading.querySelector('h2')!.id = 'panel-memory-title';
@@ -1347,6 +1398,7 @@ export function initUI() {
       buildHeader(),
       buildWhySection(),
       buildGuide(),
+      buildExhibitStrip(),
       el('div', { className: 'panels' },
         buildHkdfPanel(),
         buildPbkdf2Panel(),
@@ -1361,4 +1413,5 @@ export function initUI() {
       ),
     ),
   );
+  followStrip();
 }
