@@ -124,7 +124,12 @@ export function humanDuration(seconds: number): string {
     val /= factor;
   }
   if (name === 'millennium') {
-    if (val >= 1e6) return `${(val / 1e3).toExponential(1)} million millennia`;
+    // val counts millennia here, so a million of them is val / 1e6. It divided by 1e3, which
+    // printed the strong-password PBKDF2 case (about 467 million millennia) as 4.7e+5 million.
+    if (val >= 1e6) {
+      const millions = val / 1e6;
+      return `${millions >= 1000 ? millions.toExponential(1) : Math.round(millions).toLocaleString()} million millennia`;
+    }
     return `${Math.round(val).toLocaleString()} millennia`;
   }
   const rounded = val >= 10 ? Math.round(val) : Math.round(val * 10) / 10;

@@ -114,6 +114,17 @@ test('humanDuration formats across magnitudes without artifacts', () => {
   }
 });
 
+test('humanDuration counts millions of millennia correctly', () => {
+  const millenniumSeconds = 1000 * 365.25 * 86400;
+  assert.equal(humanDuration(1e6 * millenniumSeconds), '1 million millennia');
+  assert.equal(humanDuration(2.5e8 * millenniumSeconds), '250 million millennia');
+  assert.equal(humanDuration(3e9 * millenniumSeconds), '3.0e+3 million millennia');
+  // The strong 95^12 password against PBKDF2-HMAC-SHA-256 at 600,000 iterations on one GPU.
+  const strong = TARGETS.find(t => t.label.startsWith('Strong'))!;
+  const seconds = crackSeconds(strong.keyspace, pbkdf2Attack(600_000, 'SHA-256').guessesPerSec);
+  assert.equal(humanDuration(seconds), '467 million millennia');
+});
+
 test('attacker cost: more work for the defender means more work for the attacker', () => {
   assert.ok(pbkdf2Attack(100_000, 'SHA-256').guessesPerSec > pbkdf2Attack(600_000, 'SHA-256').guessesPerSec);
   assert.ok(scryptAttack(2 ** 14, 8).guessesPerSec > scryptAttack(2 ** 17, 8).guessesPerSec);
